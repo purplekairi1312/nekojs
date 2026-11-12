@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "nekojs@purplekairi1312": {
+      "updates": [
+        {
+          "version": "1.0.0",
+          "update_link": "https://github.com/purplekairi1312/nekojs/releases/download/v1.0.0/nekojs-1.0.0.xpi"
+        }
+      ]
+    }
+  }
+}

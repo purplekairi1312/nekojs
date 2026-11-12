@@ -8,7 +8,8 @@
   "applications": {
     "gecko": {
       "id": "nekojs@purplekairi1312",
-      "strict_min_version": "60.0"
+      "strict_min_version": "60.0",
+      "update_url": "https://raw.githubusercontent.com/purplekairi1312/nekojs/main/updates.json"
     }
   },
   "icons": {
