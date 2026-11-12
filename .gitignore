@@ -9,7 +9,7 @@ node_modules/
 test/lib/
 
 # artifacts
-librejs.xpi
+nekojs.xpi
 bundle.js
 test_bundle.js
 npm-debug.log

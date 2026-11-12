@@ -60,13 +60,13 @@ cp bundle.js ./build_temp
 
 # build zip file from temp directory
 cd ./build_temp
-zip -r librejs.zip ./*
+zip -r nekojs.zip ./*
 # remove old file
-rm -f ../librejs.xpi
+rm -f ../nekojs.xpi
 # move new zip file
-mv librejs.zip ../
+mv nekojs.zip ../
 # go back to source dir and remove temp directory
 cd ../
 rm -r ./build_temp
 # change the zip file to a xpi file that can be uploaded
-mv librejs.zip librejs.xpi
+mv nekojs.zip nekojs.xpi

@@ -180,3 +180,55 @@ span.blocked {
 .mobile #report-tab {
   display: none;
 }
+
+/* nekojs: the switch and per-site buttons, in the nekozame colours */
+#simple {
+  background: #5a4f6e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  font-family: sans-serif;
+}
+#simple .switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3em;
+  cursor: pointer;
+}
+#simple .switch input { display: none; }
+#simple .slider {
+  width: 44px; height: 24px;
+  border-radius: 12px;
+  background: #433a55;
+  position: relative;
+  transition: background .15s;
+}
+#simple .slider::after {
+  content: "";
+  position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #b3a7cb;
+  transition: left .15s, background .15s;
+}
+#simple input:checked + .slider { background: #ffc0e5; }
+#simple input:checked + .slider::after { left: 23px; background: #fff; }
+#simple #hint { color: #e8def5; margin: 8px 0; }
+#simple .site-name { font-weight: bold; margin: 10px 0 6px; }
+#simple .choices { display: flex; gap: 6px; }
+#simple .choices button {
+  flex: 1;
+  padding: 8px;
+  border: 2px solid #685c7f;
+  border-radius: 8px;
+  background: #4f4562;
+  color: #fff;
+  cursor: pointer;
+}
+#simple .choices button.current { border-color: #ffc0e5; background: #8a76a8; }
+body.off #site-choice { opacity: .55; }
+#simple .saved a { color: #ffd4ee; }
+#more { margin-top: 6px; }
+#more summary { cursor: pointer; color: #685c7f; }

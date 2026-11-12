@@ -229,3 +229,72 @@ function print_local_storage() {
 function delete_local_storage() {
   myPort.postMessage({ "deletelocalstorage": true });
 }
+
+/*
+ * nekojs: the switch and the per-site buttons on top of the panel.
+ * off (the default): nothing is blocked. on: only free javascript runs, except
+ * on sites you allow (everything runs) or block (nothing runs).
+ */
+var simpleSite = "";
+var enabledBox = document.querySelector("#enabled");
+
+function showSimple(on, status) {
+  enabledBox.checked = on;
+  document.querySelector("#state").textContent = on ? "on" : "off";
+  document.body.classList.toggle("off", !on);
+  document.querySelector("#hint").textContent = on
+    ? "Only free JavaScript runs, except where you choose otherwise."
+    : "Every site runs its JavaScript. Turn it on to check it.";
+  for (let b of document.querySelectorAll("#site-choice button")) {
+    let act = b.dataset.act;
+    let current = status === "whitelisted" ? "whitelist" : status === "blacklisted" ? "blacklist" : "forget";
+    b.classList.toggle("current", act === current);
+  }
+}
+
+async function activeTab() {
+  if (fromTab) return browser.tabs.get(parseInt(fromTab));
+  return (await browser.tabs.query({ active: true, currentWindow: true }))[0];
+}
+
+(async () => {
+  let tab = await activeTab();
+  let on = !!(await browser.storage.local.get("pref_enabled")).pref_enabled;
+  showSimple(on, "unknown");
+  if (tab && /^https?:/.test(tab.url)) {
+    myPort.postMessage({ site_status: tab.url });
+  } else {
+    document.querySelector("#site-choice").hidden = true;
+  }
+})();
+
+myPort.onMessage.addListener(m => {
+  if (m.site_status) {
+    simpleSite = m.site;
+    document.querySelector("#site-choice .site-name").textContent = m.site.replace(/\/\*$/, "");
+    showSimple(enabledBox.checked, m.site_status);
+  }
+});
+
+enabledBox.addEventListener("change", async () => {
+  await browser.storage.local.set({ pref_enabled: enabledBox.checked });
+  let tab = await activeTab();
+  if (tab) await browser.tabs.reload(tab.id);
+  showSimple(enabledBox.checked, null);
+  myPort.postMessage({ site_status: tab.url });
+});
+
+document.querySelector("#site-choice .choices").addEventListener("click", async e => {
+  let act = e.target.dataset && e.target.dataset.act;
+  if (!act || !simpleSite) return;
+  let tab = await activeTab();
+  myPort.postMessage({ [act]: [tab.url, "Page's site"], site: simpleSite, tabId: tab.id });
+  myPort.postMessage({ site_status: tab.url });
+  await browser.tabs.reload(tab.id);
+});
+
+document.querySelector("#saved-sites").onclick = e => {
+  e.preventDefault();
+  browser.runtime.openOptionsPage();
+  close();
+};

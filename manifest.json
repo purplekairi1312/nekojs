@@ -1,18 +1,18 @@
 {
   "manifest_version": 2,
-  "name": "GNU LibreJS",
-  "short_name": "LibreJS",
-  "version": "7.21.1",
-  "author": "various",
-  "description": "Only allows free and/or trivial Javascript to run.",
+  "name": "nekojs",
+  "short_name": "nekojs",
+  "version": "1.0.0",
+  "author": "purplekairi1312, based on GNU LibreJS by its authors",
+  "description": "LibreJS made simple: one switch, off by default, and one click to allow or block a site's JavaScript.",
   "applications": {
     "gecko": {
-      "id": "jid1-KtlZuoiikVfFew@jetpack",
+      "id": "nekojs@purplekairi1312",
       "strict_min_version": "60.0"
     }
   },
   "icons": {
-    "64": "icons/librejs.png"
+    "64": "icons/nekojs.svg"
   },
   "permissions": [
     "contextMenus",
@@ -28,9 +28,9 @@
   "browser_action": {
     "browser_style": true,
     "default_icon": {
-      "64": "icons/librejs.png"
+      "64": "icons/nekojs.svg"
     },
-    "default_title": "LibreJS",
+    "default_title": "nekojs",
     "default_popup": "html/display_panel/content/display-panel.html"
   },
   "options_ui": {
@@ -57,5 +57,6 @@
         "content/externalLicenseChecker.js"
       ]
     }
-  ]
+  ],
+  "homepage_url": "https://git.sr.ht/~purplekairi1312/nekojs"
 }

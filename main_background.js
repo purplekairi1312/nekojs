@@ -47,6 +47,20 @@ const dbgPrint = makeDebugLogger('main_background.js', PRINT_DEBUG, Date.now());
 function optionsListener(changes, area) {
   dbgPrint('Items updated in area' + area + ': ');
   dbgPrint(Object.keys(changes).join(','));
+  if ('pref_enabled' in changes) {
+    enabled = !!changes.pref_enabled.newValue;
+    refreshAllBadges();
+  }
+}
+
+// nekojs: the on/off switch, off by default. while off, nothing is checked or
+// blocked and every site runs its javascript as usual.
+let enabled = false;
+
+async function refreshAllBadges() {
+  for (const tab of await browser.tabs.query({})) {
+    updateBadge(tab.id, activityReports[tab.id]);
+  }
 }
 
 const activeMessagePorts = {};
@@ -268,6 +282,11 @@ async function connected(p) {
     if (m.report_tab) {
       openReportInTab(m.report_tab);
     }
+    // nekojs: the popup asks what's saved for a site, even while off
+    if (m.site_status) {
+      const site = ListStore.siteItem(m.site_status);
+      p.postMessage({ site_status: listManager.getStatus(site, 'unknown'), site });
+    }
     // a debug feature
     if (m['printlocalstorage'] !== undefined) {
       console.log('Print local storage');
@@ -290,8 +309,9 @@ async function connected(p) {
       const tab = tabs.pop();
       dbgPrint(`[TABID:${tab.id}] Injecting contact finder`);
     }
-    if (update || m.update && activityReports[m.tabId]) {
-      const tabId = 'tabId' in m ? m.tabId : tabs.pop().id;
+    const reportTabId = 'tabId' in m && m.tabId !== '' ? m.tabId : (tabs[0] || {}).id;
+    if ((update || m.update) && activityReports[reportTabId]) {
+      const tabId = reportTabId;
       dbgPrint(`%c updating tab ${tabId}`, 'color: red;');
       activeMessagePorts[tabId] = p;
       await updateReport(tabId, activityReports[tabId], true);
@@ -422,6 +442,12 @@ async function checkScriptAndUpdateReport(scriptSrc, url, tabId, whitelisted, is
 
 // Updates the extension icon in the toolbar.
 function updateBadge(tabId, report = null, forceRed = false) {
+  if (!enabled) {
+    browser.browserAction.setTitle({ title: 'nekojs: off', tabId });
+    if ('setBadgeText' in browser.browserAction) browser.browserAction.setBadgeText({ text: '', tabId });
+    return;
+  }
+  browser.browserAction.setTitle({ title: 'nekojs', tabId });
   const blockedCount = report ? report.blocked.length + report.blacklisted.length : 0;
   const [text, color] = blockedCount > 0 || forceRed
     ? [blockedCount && blockedCount.toString() || '!', 'red'] : ['✓', 'green']
@@ -437,6 +463,7 @@ function updateBadge(tabId, report = null, forceRed = false) {
 
 // TODO: is this the only way google analytics can show up?
 function blockGoogleAnalytics(request) {
+  if (!enabled) return {};
   const { url } = request;
   const res = {};
   if (url === 'https://www.google-analytics.com/analytics.js' ||
@@ -448,6 +475,7 @@ function blockGoogleAnalytics(request) {
 }
 
 async function blockBlacklistedScripts(request) {
+  if (!enabled) return {};
   const { tabId, documentUrl } = request;
   const url = ListStore.urlItem(request.url);
   const status = listManager.getStatus(url);
@@ -479,6 +507,7 @@ const ResponseHandler = {
    * handled later)
    */
   async pre(response) {
+    if (!enabled) return BLOCKING_RESPONSES.ACCEPT; // off: leave every page and script alone
     const { request } = response;
     const { type, tabId, frameId, documentUrl } = request;
     const fullUrl = request.url;
@@ -850,6 +879,7 @@ async function initDefaults() {
 */
 async function initAddon() {
   await initDefaults();
+  enabled = !!(await browser.storage.local.get('pref_enabled')).pref_enabled;
   await whitelist.load();
   browser.runtime.onConnect.addListener(connected);
   browser.storage.onChanged.addListener(optionsListener);
@@ -857,10 +887,12 @@ async function initAddon() {
   browser.tabs.onUpdated.addListener(onTabUpdated);
   browser.tabs.onActivated.addListener(onTabActivated);
   // Prevents Google Analytics from being loaded from Google servers
+  // (no 'object_subrequest' or 'xbl': current firefox rejects them, and the error
+  // stopped everything below from starting, so nothing got checked)
   const all_types = [
     'beacon', 'csp_report', 'font', 'image', 'imageset', 'main_frame', 'media',
-    'object', 'object_subrequest', 'ping', 'script', 'stylesheet', 'sub_frame',
-    'web_manifest', 'websocket', 'xbl', 'xml_dtd', 'xmlhttprequest', 'xslt',
+    'object', 'ping', 'script', 'stylesheet', 'sub_frame',
+    'web_manifest', 'websocket', 'xml_dtd', 'xmlhttprequest', 'xslt',
     'other'
   ];
   browser.webRequest.onBeforeRequest.addListener(blockGoogleAnalytics,
