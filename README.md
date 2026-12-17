@@ -10,7 +10,7 @@ LibreJS only lets free JavaScript run, which is great, but it breaks most sites 
 
 Also fixes LibreJS not starting at all in current Firefox and Zen.
 
-It comes with [nekozame os](https://git.sr.ht/~purplekairi1312/nekozame-os), in Zen and Helium.
+It comes with [nekozame os](https://git.softnoise.space/nekozame-os/), in Zen and Helium.
 
 ## Build
 
