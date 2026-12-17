@@ -1,5 +1,7 @@
 # nekojs
 
+<p align="center"><img src="icons/nekojs.png" alt="the nekojs icon: a pink bubble with cat ears and js" width="128"></p>
+
 [LibreJS](https://www.gnu.org/software/librejs/) made simple.
 
 LibreJS only lets free JavaScript run, which is great, but it breaks most sites and its panel is a lot. nekojs keeps all of LibreJS and puts this on top:
